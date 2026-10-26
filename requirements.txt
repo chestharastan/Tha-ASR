@@ -12,3 +12,11 @@ tensorboard==2.21.0
 faster-whisper==1.2.1
 ctranslate2==4.8.3
 bitsandbytes  # 8-bit Adam (--optim adamw_bnb_8bit), CUDA only
+# web test page (web/); also needs the system tools ffmpeg and openssl
+fastapi==0.162.0
+uvicorn==0.54.0
+python-multipart==0.0.32
+websockets==17.3
+psutil==7.2.2  # free-memory check before loading a model
+# Qwen3-ASR (web/qwen.py): only the model code is needed, install it WITHOUT its dependencies (they pin older
+# accelerate/pillow and pull in gradio, flask and Japanese/Korean tokenizers):  uv pip install --no-deps qwen-asr==0.0.6

@@ -6,3 +6,7 @@ models/
 logs/
 results/
 *.tar
+recordings/
+web/certs/
+web/secrets/
+storage/

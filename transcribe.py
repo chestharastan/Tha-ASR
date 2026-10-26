@@ -5,11 +5,22 @@
   python transcribe.py --mic --seconds 8          # record from microphone, then transcribe
 """
 import argparse
+import subprocess
 from pathlib import Path
 
+import numpy as np
 from faster_whisper import WhisperModel
 
-DEFAULT_MODEL = Path(__file__).parent / "models" / "export" / "whisper-km-en-int8"
+DEFAULT_MODEL = Path(__file__).parent / "models" / "export" / "whisper-small-km-en-v2-int8"
+
+
+def load_audio(path):
+    """Any audio/video file -> 16 kHz mono float32, with ffmpeg (faster-whisper's own decoder breaks on PyAV 19)."""
+    p = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                       capture_output=True)
+    if p.returncode:
+        raise SystemExit(f"ffmpeg could not read {path}: {p.stderr.decode(errors='replace').strip()}")
+    return np.frombuffer(p.stdout, np.int16).astype(np.float32) / 32768
 
 
 def main():
@@ -30,7 +41,7 @@ def main():
         sd.wait()
         audio = audio[:, 0]
     elif args.audio:
-        audio = args.audio
+        audio = load_audio(args.audio)
     else:
         ap.error("give an audio file or --mic")
 

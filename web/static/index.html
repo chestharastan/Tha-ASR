@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Khmer Speech</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 808.53 807.42'%3E%3Cpath fill='%23f2eee3' stroke='%23b7ad92' stroke-width='16' d='m5.74,347.98c2.95-32.15,5.25-64.36,6.35-96.63C18.74,55.04,169.58,48.29,378.34,7.01c221.05-43.71,381.76,124.54,408.37,292.23,24.98,157.35-28.72,457.08-197.32,488.3-167.89,31.09-510.61-133.44-561.98-187.33C-8.02,563.05-1.58,427.75,5.74,347.98Z'/%3E%3Cpath fill='%23000' d='m318.8,452.55c0,41.06,31.32,76.2,72.29,78.87,23.42,1.52,44.78-7.4,59.92-22.54,14.02-14.02,22.71-33.37,22.71-54.76v-77.46h0c-15.43,0-27.94-12.51-27.94-27.94h0c0-15.43,12.51-27.94,27.94-27.94h55.87v131.22c0,71.24-55.06,131.56-126.21,135.27-76.86,4-140.47-57.16-140.47-133.15v-245.08h210.8v-55.87s55.87,0,55.87,0v111.75h-210.8v187.64Z'/%3E%3C/svg%3E">
+<script>
+  // Theme before the first paint (light | dark | system), so the page never flashes the wrong colors
+  (function () {
+    try {
+      var t = localStorage.getItem('asr-theme') || 'system';
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/upload.css">
+<link rel="stylesheet" href="/static/css/library.css">
+<script defer src="/static/js/common.js"></script>
+<script defer src="/static/js/live.js"></script>
+<script defer src="/static/js/clips.js"></script>
+<script defer src="/static/js/upload.js"></script>
+<script defer src="/static/js/activity.js"></script>
+<script defer src="/static/js/history.js"></script>
+<script defer src="/static/js/assistant.js"></script>
+</head>
+<body>
+
+<!-- Boot splash: shown until the server first answers /api/info -->
+<div class="splash-screen" id="splash">
+  <div class="splash" role="status" aria-live="polite">
+    <svg class="brand-mark brand-mark--animated brand-mark--alive" viewBox="0 0 792.53 791.42" width="120" height="120" aria-hidden="true">
+      <path class="brand-ripple" d="m5.74,347.98c2.95-32.15,5.25-64.36,6.35-96.63C18.74,55.04,169.58,48.29,378.34,7.01c221.05-43.71,381.76,124.54,408.37,292.23,24.98,157.35-28.72,457.08-197.32,488.3-167.89,31.09-510.61-133.44-561.98-187.33C-8.02,563.05-1.58,427.75,5.74,347.98Z"/>
+      <path class="brand-ripple brand-ripple--late" d="m5.74,347.98c2.95-32.15,5.25-64.36,6.35-96.63C18.74,55.04,169.58,48.29,378.34,7.01c221.05-43.71,381.76,124.54,408.37,292.23,24.98,157.35-28.72,457.08-197.32,488.3-167.89,31.09-510.61-133.44-561.98-187.33C-8.02,563.05-1.58,427.75,5.74,347.98Z"/>
+      <path class="brand-stone" d="m5.74,347.98c2.95-32.15,5.25-64.36,6.35-96.63C18.74,55.04,169.58,48.29,378.34,7.01c221.05-43.71,381.76,124.54,408.37,292.23,24.98,157.35-28.72,457.08-197.32,488.3-167.89,31.09-510.61-133.44-561.98-187.33C-8.02,563.05-1.58,427.75,5.74,347.98Z"/>
+      <path class="brand-ink" d="m318.8,452.55c0,41.06,31.32,76.2,72.29,78.87,23.42,1.52,44.78-7.4,59.92-22.54,14.02-14.02,22.71-33.37,22.71-54.76v-77.46h0c-15.43,0-27.94-12.51-27.94-27.94h0c0-15.43,12.51-27.94,27.94-27.94h55.87v131.22c0,71.24-55.06,131.56-126.21,135.27-76.86,4-140.47-57.16-140.47-133.15v-245.08h210.8v-55.87s55.87,0,55.87,0v111.75h-210.8v187.64Z"/>
+    </svg>
+    <span class="splash-bar" aria-hidden="true"></span>
+    <p class="splash-label">Connecting to the speech model…</p>
+  </div>
+</div>
+
+<div class="app-layout">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+  <aside class="sidebar" id="app-sidebar" aria-label="Sidebar">
+    <div class="sidebar-header">
+      <a href="#live" class="sidebar-logo" aria-label="Khmer Speech, live microphone">
+        <svg class="brand-mark" viewBox="0 0 792.53 791.42" width="30" height="30" aria-hidden="true">
+          <path class="brand-stone" d="m5.74,347.98c2.95-32.15,5.25-64.36,6.35-96.63C18.74,55.04,169.58,48.29,378.34,7.01c221.05-43.71,381.76,124.54,408.37,292.23,24.98,157.35-28.72,457.08-197.32,488.3-167.89,31.09-510.61-133.44-561.98-187.33C-8.02,563.05-1.58,427.75,5.74,347.98Z"/>
+          <path class="brand-ink" d="m318.8,452.55c0,41.06,31.32,76.2,72.29,78.87,23.42,1.52,44.78-7.4,59.92-22.54,14.02-14.02,22.71-33.37,22.71-54.76v-77.46h0c-15.43,0-27.94-12.51-27.94-27.94h0c0-15.43,12.51-27.94,27.94-27.94h55.87v131.22c0,71.24-55.06,131.56-126.21,135.27-76.86,4-140.47-57.16-140.47-133.15v-245.08h210.8v-55.87s55.87,0,55.87,0v111.75h-210.8v187.64Z"/>
+        </svg>
+        <span class="sidebar-logo-text">
+          <span class="sidebar-brand">Khmer Speech</span>
+          <span class="sidebar-tag">Khmer · English Whisper</span>
+        </span>
+      </a>
+      <button type="button" class="sidebar-close-btn" id="sidebarClose" aria-label="Close menu" data-icon="x"></button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav" aria-label="Main">
+      <span class="nav-pill nav-pill--hover" aria-hidden="true"></span>
+      <span class="nav-pill nav-pill--active" aria-hidden="true"></span>
+      <div class="nav-group" role="group" aria-label="Transcribe">
+        <span class="nav-section-label">Transcribe</span>
+        <a class="nav-link" href="#live" data-panel="live"><span data-icon="mic"></span><span>Live microphone</span><i class="nav-live-dot" id="navLiveDot" hidden></i></a>
+        <a class="nav-link" href="#file" data-panel="file"><span data-icon="upload"></span><span>Transcribe a file</span></a>
+        <!-- The badge counts running + waiting jobs on the server (activity.js); it pulses while something runs -->
+        <a class="nav-link" href="#activity" data-panel="activity"><span data-icon="activity"></span><span>Activity</span><span class="nav-badge" id="navActivityBadge" hidden></span></a>
+      </div>
+      <div class="nav-group" role="group" aria-label="Library">
+        <span class="nav-section-label">Library</span>
+        <a class="nav-link" href="#history" data-panel="history"><span data-icon="archive"></span><span>History</span></a>
+        <a class="nav-link" href="#assistant" data-panel="assistant"><span data-icon="sparkles"></span><span>Ask AI</span></a>
+      </div>
+      <div class="nav-group" role="group" aria-label="Evaluate">
+        <span class="nav-section-label">Evaluate</span>
+        <a class="nav-link" href="#clips" data-panel="clips"><span data-icon="flask"></span><span>Test clips</span></a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <!-- Where the audio goes: common.js switches this to a warning while a cloud (Gemini) model is selected -->
+      <div class="privacy-note" id="privacyNote" data-cloud="false">
+        <span class="row"><span data-icon="lock" data-size="14"></span>Runs on this computer</span>
+        <span>Audio and text never leave it.</span>
+      </div>
+      <button type="button" class="footer-btn" id="geminiBtn" aria-haspopup="dialog" hidden>
+        <span data-icon="key" data-size="14"></span><span class="footer-btn-text">Google Gemini</span><span class="footer-btn-state badge is-neutral">Not connected</span>
+      </button>
+      <div class="user-row">
+        <span data-icon="user" data-size="14"></span>
+        <span class="user-email" id="userEmail">Signed in</span>
+        <button type="button" class="icon-btn is-sm is-quiet" id="signOutBtn" aria-label="Sign out" title="Sign out" data-icon="log-out" data-size="15"></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="app-sidebar" aria-expanded="false" data-icon="menu"></button>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="#live" class="crumb-item">Khmer Speech</a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-item active" id="crumbTitle" aria-current="page">Live microphone</span>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Global settings: inline on wide screens, moved into the settings popover on narrow ones (common.js) -->
+        <div class="topbar-settings" id="topbarSettings">
+          <div class="setting">
+            <span class="setting-label" id="modelLabel">Model</span>
+            <!-- Several models can be ticked: the label reads "Fine-tuned +2" with a small stack of their icons -->
+            <button type="button" class="select-trigger" id="modelTrigger" aria-haspopup="menu" aria-expanded="false" aria-labelledby="modelLabel modelValue">
+              <span class="select-stack" id="modelStack" aria-hidden="true"></span><span class="select-cloud" data-icon="cloud" data-size="14"></span><span class="select-value" id="modelValue">Fine-tuned v2</span><span data-icon="chevron" data-size="14"></span>
+            </button>
+          </div>
+          <div class="setting">
+            <span class="setting-label" id="langLabel">Language</span>
+            <div class="segmented" id="langSeg" role="radiogroup" aria-labelledby="langLabel">
+              <button type="button" role="radio" aria-checked="true" data-value="auto">Auto</button>
+              <button type="button" role="radio" aria-checked="false" data-value="km">Khmer</button>
+              <button type="button" role="radio" aria-checked="false" data-value="en">English</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn settings-btn" id="settingsBtn" aria-label="Model and language" aria-haspopup="dialog" aria-expanded="false" data-icon="sliders"></button>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="status-pill" id="statusPill" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span class="status-text"><span class="status-device"></span><span class="status-state">Connecting…</span></span></span>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Theme" aria-haspopup="menu" aria-expanded="false" data-icon="monitor"></button>
+      </div>
+    </header>
+
+    <main class="page" id="main">
+
+      <!-- ═══════════ LIVE ═══════════ -->
+      <section id="panel-live" class="panel" data-panel="live" aria-labelledby="liveTitle">
+        <div class="page-header">
+          <h1 class="page-title" id="liveTitle">Live microphone</h1>
+          <p class="page-desc">Press Start once and speak. It records while you talk, pauses by itself when you stop, and keeps listening until you press Stop.</p>
+        </div>
+
+        <div class="live-grid" id="liveRoot" data-live="off">
+          <div class="glass-card live-hero" id="liveHero" data-state="off">
+            <div class="live-top">
+              <button type="button" class="btn btn-primary btn-lg live-btn" id="liveBtn"><span data-icon="mic" data-size="20"></span><span class="live-btn-text">Start listening</span></button>
+              <span class="state-pill" id="liveState" role="status" aria-live="polite"><span class="state-dot" aria-hidden="true"></span><span id="liveText">Not listening</span></span>
+            </div>
+            <div class="wave" id="liveWave" aria-hidden="true"><span class="wave-label"><span>The level of your voice shows here</span></span></div>
+            <div class="live-meta">
+              <span class="live-info" id="liveInfo">Each sentence gets a quick text first, then the saved audio is listened to again for a more careful text.</span>
+              <span class="live-queue" id="liveQueue"></span>
+            </div>
+            <!-- Shown by live.js while more than one model is selected: live mode only runs the first -->
+            <p class="live-hint" id="liveHint" hidden></p>
+            <div class="alert-box error live-alert" id="liveErr" role="alert" hidden></div>
+            <div class="live-setting">
+              <span class="live-setting-text">
+                <strong id="pauseLabel">Pause that ends a sentence</strong>
+                <span>Shorter cuts sooner, longer keeps slow speech together. Applies when you press Start.</span>
+              </span>
+              <div class="segmented" id="pauseSeg" role="radiogroup" aria-labelledby="pauseLabel">
+                <button type="button" role="radio" aria-checked="false" data-value="0.5">0.5 s</button>
+                <button type="button" role="radio" aria-checked="true" data-value="0.8">0.8 s</button>
+                <button type="button" role="radio" aria-checked="false" data-value="1.2">1.2 s</button>
+                <button type="button" role="radio" aria-checked="false" data-value="2">2 s</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card transcript-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Transcript</h2>
+                <p class="card-sub" id="liveFolder">Every session is saved in recordings/</p>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="liveCopy"><span data-icon="copy" data-size="15"></span>Copy</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="liveTxt"><span data-icon="download" data-size="15"></span>.txt</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="liveWav" title="Download everything the microphone heard in this session" aria-label="Download the recording (.wav)"><span data-icon="download" data-size="15"></span>.wav</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="liveClear" aria-describedby="liveClearHint"><span data-icon="trash" data-size="15"></span>Clear screen</button>
+                <span class="sr-only" id="liveClearHint">Only clears the screen: the recordings stay saved</span>
+              </div>
+            </div>
+            <div class="out" id="liveOut"></div>
+            <div class="live-empty" id="liveEmpty">
+              <div class="empty-state when-off">
+                <span class="empty-icon-wrap" data-icon="wave" data-size="26"></span>
+                <strong>Nothing transcribed yet</strong>
+                <span>Press <b>Start listening</b> and speak Khmer or English. Sentences appear here as you pause.</span>
+              </div>
+              <div class="when-on">
+                <div class="skel-lines" aria-hidden="true">
+                  <div class="skel-line"><span class="skeleton"></span><span class="skeleton"></span></div>
+                  <div class="skel-line"><span class="skeleton"></span><span class="skeleton"></span></div>
+                </div>
+                <p class="card-sub" style="padding: 8px 6px 0">Listening… start speaking and the first sentence appears when you pause.</p>
+              </div>
+            </div>
+            <div class="sr-only" id="liveSr" aria-live="polite"></div>
+            <div class="legend">Click a sentence to correct it · <b>Play</b> hears what was recorded · <b>Listen again</b> transcribes it again with every selected model so you can pick one</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ FILE (rendered by upload.js) ═══════════ -->
+      <section id="panel-file" class="panel" data-panel="file"></section>
+
+      <!-- ═══════════ ACTIVITY (rendered by activity.js) ═══════════ -->
+      <section id="panel-activity" class="panel" data-panel="activity" aria-labelledby="actTitle">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title" id="actTitle">Activity</h1>
+            <p class="page-desc">Everything this computer is transcribing, from every tab and device.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="actClear" disabled><span data-icon="trash" data-size="16"></span>Clear finished</button>
+        </div>
+        <div class="act-slots" id="actSlots" role="status" aria-live="polite"></div>
+        <div class="act-root" id="actRoot" aria-busy="true"></div>
+        <div class="sr-only" id="actSr" aria-live="polite"></div>
+      </section>
+
+      <!-- ═══════════ HISTORY (rendered by history.js): every saved upload and live session, with its summary ═══════════ -->
+      <section id="panel-history" class="panel" data-panel="history" aria-labelledby="histTitle"></section>
+
+      <!-- ═══════════ ASK AI (rendered by assistant.js): Gemini answers from the saved recordings ═══════════ -->
+      <section id="panel-assistant" class="panel" data-panel="assistant" aria-labelledby="askTitle"></section>
+
+      <!-- ═══════════ TEST CLIPS ═══════════ -->
+      <section id="panel-clips" class="panel" data-panel="clips" aria-labelledby="clipsTitle">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title" id="clipsTitle">Test clips</h1>
+            <p class="page-desc">Random clips from the held-out test sets: the model never saw them in training. Compare its text with the correct one; a lower error rate is better.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="newClips"><span data-icon="shuffle" data-size="16"></span>New random clips</button>
+        </div>
+        <div class="clips-grid" id="clips" aria-live="polite"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+</body>
+</html>
