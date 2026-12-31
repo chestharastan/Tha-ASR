@@ -10,6 +10,7 @@ and file transcription.
 | **Languages** | Khmer (`km`), English (`en`), and Khmer–English mixed in one sentence |
 | **Base model** | [`PhanithLIM/whisper-small-aug-28-april-lightning-v1`](https://huggingface.co/PhanithLIM/whisper-small-aug-28-april-lightning-v1) (from `openai/whisper-small`) |
 | **Web app** | Live microphone, audio/video files, history and search, side-by-side model comparison; runs on your own computer |
+| **Website** | [chestharastan.github.io/Tha-ASR](https://chestharastan.github.io/Tha-ASR/): listen to real test recordings next to the model's output, and see the scores and limits |
 
 ## Results
 
@@ -127,11 +128,28 @@ Khmer–English code-switched speech (see the model card).
 ```
 scripts/        data download and preparation, training, evaluation, CTranslate2 export
 web/            the web app: server.py (API + live websocket), static/ (interface), README.md
+docs/           the project website (static HTML, CSS and JS; no build step)
 transcribe.py   command-line transcription with the int8 export
 setup_linux.sh  one-time setup and training on Linux + NVIDIA
 ```
 
 Not in git: `data/`, `models/`, `recordings/`, `storage/` (accounts and history), `logs/` and `web/secrets/`.
+
+## The project website
+
+`docs/` is a static site served by GitHub Pages (Settings > Pages > Deploy from a branch > `main` > `/docs`). To preview
+it locally run `python3 -m http.server -d docs 8765` and open http://localhost:8765.
+
+The listening demo uses recordings from the FLEURS test sets (CC BY 4.0), chosen at evenly spaced ranks of per-clip
+error rather than by hand. To rebuild the clips from the saved evaluation outputs:
+
+```bash
+.venv/bin/python scripts/build_site_data.py --root . --run results/eval-v2-clean \
+    --model-prefix models__whisper-small-km-en-v2__final
+```
+
+The score tables in `docs/index.html` are typed in from the evaluation summaries, so update them by hand when a new
+model is published.
 
 ## Acknowledgements
 

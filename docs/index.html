@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tha-ASR: speech recognition for Khmer and English</title>
+<meta name="description" content="Tha-ASR is a free speech recognition model for Khmer, English and sentences that mix both. Listen to real test recordings, read what the model wrote, and see how often it is wrong.">
+<meta name="theme-color" content="#1c1840">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tha-ASR: speech recognition for Khmer and English">
+<meta property="og:description" content="A free speech recognition model for Khmer, English and Khmer-English mixed speech. Hear real recordings and see the mistakes.">
+<meta property="og:image" content="https://chestharastan.github.io/Tha-ASR/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kantumruy-pro-khmer.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#listen">Skip to the demo</a>
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="#" aria-label="Tha-ASR, back to top">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1c1840"/><g fill="#ff6b9a"><rect x="5.5" y="12" width="3.2" height="8" rx="1.6"/><rect x="10.4" y="7" width="3.2" height="18" rx="1.6"/><rect x="15.3" y="10" width="3.2" height="12" rx="1.6"/><rect x="20.2" y="5.5" width="3.2" height="21" rx="1.6"/><rect x="24.7" y="13" width="3.2" height="6" rx="1.6"/></g></svg>
+      <span>Tha-ASR</span>
+    </a>
+    <nav class="top__nav" aria-label="Sections">
+      <a href="#listen">Listen</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="#mixed">Mixed speech</a>
+      <a href="#use">Run it</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <div class="top__links">
+      <a href="https://huggingface.co/Thareah/Tha-ASR">Hugging Face</a>
+      <a href="https://github.com/chestharastan/Tha-ASR">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Speech recognition for Khmer and English</h1>
+    <div class="hero__side">
+      <p>Tha-ASR writes down speech in Khmer, in English, and in sentences that switch between the two. The model is free to download and runs on your own computer.</p>
+      <div class="hero__cta">
+        <a class="btn btn--solid" href="https://huggingface.co/Thareah/Tha-ASR">Get the model</a>
+        <a class="btn btn--line" href="https://github.com/chestharastan/Tha-ASR">Browse the code</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="listen" aria-label="Listen to real test recordings">
+    <div class="plate" id="plate">
+      <div class="plate__rail" id="rail" role="group" aria-label="Choose a recording"></div>
+      <div class="plate__stage">
+        <p class="stage__meta" id="meta" aria-live="polite"></p>
+        <div class="player">
+          <button class="play" id="play" type="button" aria-label="Play recording">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+          </button>
+          <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00"></div>
+          <span class="time" id="time">0:00</span>
+        </div>
+        <p class="said" id="said" aria-label="What the model wrote"></p>
+        <div class="ref">
+          <p class="ref__label" id="refLabel">Reference, written by a person</p>
+          <p class="ref__text" id="refText" aria-labelledby="refLabel"></p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="marks" checked>
+          <span class="switch__track" aria-hidden="true"></span>
+          <span>Mark the differences</span>
+        </label>
+        <noscript><p class="noscript">The listening demo needs JavaScript. The scores below do not.</p></noscript>
+      </div>
+    </div>
+    <p class="plate__note">These are real recordings from the test set, which the model never trained on. They were picked at evenly spaced ranks from best to worst, not by hand. The recordings are from Google FLEURS, shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </section>
+
+  <section class="sec wrap" id="accuracy">
+    <div class="split">
+      <div class="split__lead">
+        <h2>How often is it wrong?</h2>
+        <p>We score the model on recordings it never saw in training. Lower is better.</p>
+        <p>For Khmer we count characters, because Khmer has no reliable spaces between words. A character error rate of 12% means about 12 of every 100 characters differ from what a person wrote. For English we count words in the usual way.</p>
+        <p>Each score is an average over hundreds of recordings. Single recordings vary a lot, as the player above shows.</p>
+      </div>
+      <div class="split__body">
+        <table class="score" id="score">
+          <caption>Error rate on held-out test sets, clean audio</caption>
+          <thead>
+            <tr><th scope="col">Test set</th><th scope="col">Earlier model (v1)</th><th scope="col">Tha-ASR (v2)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Khmer, FLEURS<small>765 recordings, character error</small></th>
+              <td class="old"><span class="num">12.74%</span><span class="bar" style="--v:12.74"></span></td>
+              <td class="new"><span class="num">12.57%</span><span class="bar" style="--v:12.57"></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Khmer, khm-asr-open<small>765 recordings, character error</small></th>
+              <td class="old"><span class="num">12.72%</span><span class="bar" style="--v:12.72"></span></td>
+              <td class="new"><span class="num">12.35%</span><span class="bar" style="--v:12.35"></span></td>
+            </tr>
+            <tr>
+              <th scope="row">English, FLEURS<small>647 recordings, word error</small></th>
+              <td class="old"><span class="num">11.09%</span><span class="bar" style="--v:11.09"></span></td>
+              <td class="new"><span class="num">8.27%</span><span class="bar" style="--v:8.27"></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Khmer with English words<small>534 sentences, character error</small></th>
+              <td class="old"><span class="num">14.08%</span><span class="bar" style="--v:14.08"></span></td>
+              <td class="new"><span class="num">4.46%</span><span class="bar" style="--v:4.46"></span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub">With background noise</h3>
+        <p class="sub__p">We mixed unseen noise recordings into the test audio. At 10 dB the voice is 10 dB above the noise, and at 5 dB only 5 dB above it. Scores are for Tha-ASR v2.</p>
+        <table class="score score--noise" id="noise">
+          <caption class="sr">Tha-ASR v2 error rate with added noise</caption>
+          <thead>
+            <tr><th scope="col">Test set</th><th scope="col">Clean</th><th scope="col">10 dB</th><th scope="col">5 dB</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Khmer, FLEURS</th>
+              <td><span class="num">12.57%</span><span class="bar" style="--v:12.57"></span></td>
+              <td><span class="num">14.73%</span><span class="bar" style="--v:14.73"></span></td>
+              <td><span class="num">17.34%</span><span class="bar" style="--v:17.34"></span></td></tr>
+            <tr><th scope="row">Khmer, khm-asr-open</th>
+              <td><span class="num">12.35%</span><span class="bar" style="--v:12.35"></span></td>
+              <td><span class="num">14.57%</span><span class="bar" style="--v:14.57"></span></td>
+              <td><span class="num">16.66%</span><span class="bar" style="--v:16.66"></span></td></tr>
+            <tr><th scope="row">English, FLEURS</th>
+              <td><span class="num">8.27%</span><span class="bar" style="--v:8.27"></span></td>
+              <td><span class="num">9.33%</span><span class="bar" style="--v:9.33"></span></td>
+              <td><span class="num">10.71%</span><span class="bar" style="--v:10.71"></span></td></tr>
+            <tr><th scope="row">Khmer with English words</th>
+              <td><span class="num">4.46%</span><span class="bar" style="--v:4.46"></span></td>
+              <td><span class="num">5.09%</span><span class="bar" style="--v:5.09"></span></td>
+              <td><span class="num">5.55%</span><span class="bar" style="--v:5.55"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="mixed">
+    <div class="wrap split">
+      <div class="split__lead">
+        <h2>Khmer sentences with English words in them</h2>
+        <p>People often switch language in the middle of a sentence. Tha-ASR writes the Khmer in Khmer script and the English words in Latin letters.</p>
+        <p>On our mixed-language test sentences, version 1 got 14.1% of characters wrong. Version 2 gets 4.5% wrong.</p>
+        <p class="fine">These sentences were written by a language model and read aloud by a text-to-speech voice, so there is no audio here. Real conversations are harder. The four below were picked at evenly spaced ranks from best to worst.</p>
+      </div>
+      <div class="split__body">
+        <ol class="mixed" id="mixedList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="use">
+    <div class="split split--head">
+      <div class="split__lead">
+        <h2>Run it on your own computer</h2>
+        <p>The weights are open under the MIT license. Pick the way that suits you.</p>
+      </div>
+    </div>
+
+    <div class="way">
+      <div class="way__text">
+        <h3>In Python</h3>
+        <p>Load the model with Hugging Face Transformers and transcribe a recording of up to 30 seconds. Set <code>language="en"</code> for English.</p>
+      </div>
+      <div class="code">
+        <button class="copy" type="button" data-copy="py">Copy</button>
+<pre id="py"><code># pip install torch transformers librosa
+import librosa, torch
+from transformers import (
+    WhisperForConditionalGeneration, WhisperProcessor)
+
+model_id = "Thareah/Tha-ASR"
+processor = WhisperProcessor.from_pretrained(model_id)
+model = WhisperForConditionalGeneration.from_pretrained(
+    model_id).eval()
+
+audio, _ = librosa.load("speech.wav", sr=16000, mono=True)
+inputs = processor(audio, sampling_rate=16000, return_tensors="pt")
+with torch.inference_mode():
+    ids = model.generate(
+        inputs.input_features, language="km", task="transcribe",
+        num_beams=5, max_new_tokens=440)
+print(processor.batch_decode(ids, skip_special_tokens=True)[0])</code></pre>
+      </div>
+    </div>
+
+    <div class="way">
+      <div class="way__text">
+        <h3>In a browser, with the web app</h3>
+        <p>The repository includes a web app that runs on your computer. Speak into the microphone and watch the text appear, or drop in an audio or video file of any length and export <code>.txt</code> or <code>.srt</code> subtitles.</p>
+        <p>It also keeps a searchable history and can run several models on the same recording side by side. Audio stays on your computer unless you pick a Gemini model.</p>
+      </div>
+      <div class="code">
+        <button class="copy" type="button" data-copy="web">Copy</button>
+<pre id="web"><code># needs Python 3 and ffmpeg
+git clone https://github.com/chestharastan/Tha-ASR
+cd Tha-ASR
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+.venv/bin/hf download Thareah/Tha-ASR \
+    --local-dir models/whisper-small-km-en-v2/final
+.venv/bin/python -m web.users add you@example.com
+bash web/run.sh    # then open http://localhost:8000</code></pre>
+      </div>
+    </div>
+
+    <div class="way">
+      <div class="way__text">
+        <h3>On a CPU, from the command line</h3>
+        <p>Export the model to a smaller 8-bit version, then transcribe any file without a graphics card. It is smaller and faster, with some loss of accuracy.</p>
+      </div>
+      <div class="code">
+        <button class="copy" type="button" data-copy="cli">Copy</button>
+<pre id="cli"><code>.venv/bin/python scripts/export.py \
+    models/whisper-small-km-en-v2/final \
+    models/export/whisper-small-km-en-v2-int8
+
+# detects Khmer or English
+.venv/bin/python transcribe.py meeting.mp3
+# force Khmer
+.venv/bin/python transcribe.py meeting.mp3 --lang km</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--tight wrap" id="limits">
+    <div class="split">
+      <div class="split__lead">
+        <h2>What it does not do well yet</h2>
+        <p>A speech model is only as good as the recordings it was tested on. Here is where these results stop applying.</p>
+      </div>
+      <div class="split__body">
+        <ul class="limits">
+          <li><strong>Long Khmer recordings must be cut.</strong> Khmer takes many tokens per second, and the decoder holds 448. Cut audio at pauses into pieces of 15 seconds or less. The web app does this for you.</li>
+          <li><strong>It returns text, not timings.</strong> The web app finds pauses to build <code>.srt</code> subtitle files, so subtitle timing follows the pauses, not each word.</li>
+          <li><strong>Noise and distance hurt.</strong> At 5 dB of added noise, Khmer errors rise from 12.6% to 17.3%. In early simulated tests of a newer, unreleased build, speech from across a room had more than twice as many errors as clean speech, and over four times as many in the hardest case.</li>
+          <li><strong>The tests are not everyday conversation.</strong> FLEURS is read-aloud sentences. The mixed-language set is synthetic. We have not yet measured real meetings or vlogs.</li>
+          <li><strong>The two Khmer scores overlap.</strong> 537 of the 765 khm-asr-open sentences also appear in the FLEURS test set, so they are not independent measurements.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--tight wrap" id="next">
+    <div class="split">
+      <div class="split__lead">
+        <h2>Newer builds, not published yet</h2>
+        <p>These models are trained and tested, but you cannot download them. They use the same test sets and settings as the accuracy scores above.</p>
+      </div>
+      <div class="split__body">
+        <table class="score score--next" id="next-table">
+          <caption class="sr">Error rates of published and unpublished builds</caption>
+          <thead>
+            <tr><th scope="col">Build</th><th scope="col">Khmer, FLEURS</th><th scope="col">Khmer, khm-asr-open</th><th scope="col">English</th><th scope="col">Khmer with English</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Tha-ASR v2<small>Published. 967 MB</small></th>
+              <td data-label="Khmer, FLEURS"><span class="num">12.57%</span><span class="bar" style="--v:12.57"></span></td>
+              <td data-label="Khmer, khm-asr-open"><span class="num">12.35%</span><span class="bar" style="--v:12.35"></span></td>
+              <td data-label="English"><span class="num">8.27%</span><span class="bar" style="--v:8.27"></span></td>
+              <td data-label="Khmer with English"><span class="num">4.46%</span><span class="bar" style="--v:4.46"></span></td></tr>
+            <tr><th scope="row">v3<small><span class="pill">Not published</span> Same size, new Khmer vocabulary</small></th>
+              <td data-label="Khmer, FLEURS"><span class="num">10.37%</span><span class="bar" style="--v:10.37"></span></td>
+              <td data-label="Khmer, khm-asr-open"><span class="num">10.24%</span><span class="bar" style="--v:10.24"></span></td>
+              <td data-label="English"><span class="num">8.81%</span><span class="bar" style="--v:8.81"></span></td>
+              <td data-label="Khmer with English"><span class="num">3.53%</span><span class="bar" style="--v:3.53"></span></td></tr>
+            <tr><th scope="row">Lite<small><span class="pill">Not published</span> 283 MB, or 82 MB as 8-bit</small></th>
+              <td data-label="Khmer, FLEURS"><span class="num">13.48%</span><span class="bar" style="--v:13.48"></span></td>
+              <td data-label="Khmer, khm-asr-open"><span class="num">14.04%</span><span class="bar" style="--v:14.04"></span></td>
+              <td data-label="English"><span class="num">12.63%</span><span class="bar" style="--v:12.63"></span></td>
+              <td data-label="Khmer with English"><span class="num">4.32%</span><span class="bar" style="--v:4.32"></span></td></tr>
+          </tbody>
+        </table>
+        <p class="sub__p">In a speed check on 50 recordings per test set, the 8-bit Lite build ran about 10 times faster than real time on 4 laptop CPU threads.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div class="foot__main">
+      <p class="foot__name">Tha-ASR</p>
+      <p>Open source under the MIT license.</p>
+      <p class="foot__links"><a href="https://huggingface.co/Thareah/Tha-ASR">Model on Hugging Face</a> <a href="https://github.com/chestharastan/Tha-ASR">Code on GitHub</a></p>
+    </div>
+    <div class="foot__credits">
+      <p>Built on <a href="https://github.com/openai/whisper">OpenAI Whisper</a> and the Khmer fine-tune <a href="https://huggingface.co/PhanithLIM/whisper-small-aug-28-april-lightning-v1">whisper-small-aug-28-april-lightning-v1</a> by PhanithLIM.</p>
+      <p>Speech data: <a href="https://huggingface.co/datasets/google/fleurs">Google FLEURS</a>, <a href="https://huggingface.co/datasets/rinabuoy/khm-asr-open">khm-asr-open</a>, and corpora by <a href="https://huggingface.co/seanghay">seanghay</a>. Noise: <a href="https://zenodo.org/records/1227121">DEMAND</a>. Speech detection: <a href="https://github.com/snakers4/silero-vad">Silero VAD</a>.</p>
+      <p>Fonts: Kantumruy Pro and Bricolage Grotesque, under the SIL Open Font License.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/demo-data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
